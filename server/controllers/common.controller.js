@@ -4,42 +4,44 @@ var city_model = require('../models/city');
 var users = require('../models/users');
 
 module.exports = {
-  getStateList: (req, res) => {
-    state_model.find({ is_active: true })
-      .exec((err, data) => {
-        if (err)
-          res.status(400).send(err);
-        res.status(200).send(data);
-      });
+  getStateList: async (req, res) => {
+    try {
+      const data = await state_model.find({ is_active: true });
+      return res.status(200).send(data);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
   },
-  addState: (req, res) => {
-    var state = new state_model();
-    state.name = req.body.name;
 
-    state.save((err) => {
-      if (err)
-        res.send(err);
-      res.json({ message: 'State added successfully' });
-    })
+  addState: async (req, res) => {
+    try {
+      var state = new state_model();
+      state.name = req.body.name;
+      await state.save();
+      return res.json({ message: 'State added successfully' });
+    } catch (err) {
+      return res.send(err);
+    }
   },
-  getAllCities: (req, res) => {
-    city_model.find({ is_active: true })
-      .populate('state_id', 'name')
-      .exec((err, data) => {
-        if (err)
-          res.status(400).send(err);
-        res.status(200).json(data);
-      });
+
+  getAllCities: async (req, res) => {
+    try {
+      const data = await city_model.find({ is_active: true }).populate('state_id', 'name');
+      return res.status(200).json(data);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
   },
-  getCityList: (req, res) => {
-    city_model.find({ state_id: req.params.state_id, is_active: true })
-      .populate('state_id', 'name')
-      .exec((err, data) => {
-        if (err)
-          res.status(400).send(err);
-        res.status(200).json(data);
-      });
+
+  getCityList: async (req, res) => {
+    try {
+      const data = await city_model.find({ state_id: req.params.state_id, is_active: true }).populate('state_id', 'name');
+      return res.status(200).json(data);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
   },
+
   addCity: async (req, res) => {
     try {
       var city = new city_model(req.body);
@@ -52,23 +54,28 @@ module.exports = {
       res.status(400).json({ message: err.message });
     }
   },
-  removeCity: (req, res) => {
-    city_model.remove({ _id: req.params.cityId }, (err, result) => {
-      if (err)
-        res.status(400).send(err);
-      res.status(200).json({ message: 'City removed successfully', data: result });
-    })
-  },
-  checkemailAvailability: (req, res) => {
-    var email = req.params.email;
 
-    users.find({ email: email }, (err, result) => {
-      if (err)
-        res.status(400).send(err);
-      else if (result.length > 0)
-        res.status(200).json({ response: true });
-      else
-        res.status(200).json({ response: false });
-    });
+  removeCity: async (req, res) => {
+    try {
+      const result = await city_model.deleteOne({ _id: req.params.cityId });
+      return res.status(200).json({ message: 'City removed successfully', data: result });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  },
+
+  checkemailAvailability: async (req, res) => {
+    try {
+      var email = req.params.email;
+      const result = await users.find({ email: email });
+
+      if (result.length > 0) {
+        return res.status(200).json({ response: true });
+      } else {
+        return res.status(200).json({ response: false });
+      }
+    } catch (err) {
+      return res.status(400).send(err);
+    }
   }
 }

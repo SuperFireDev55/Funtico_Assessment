@@ -1,7 +1,12 @@
 const jwt = require('jsonwebtoken');
+const { secretKey } = require('../config/config');
 
-var secretKey = require('../config/config').secretKey;
+const generateToken = (payload, options = {}) => {
+  return jwt.sign(payload, secretKey, { algorithm: 'HS256', ...options });
+};
 
-jwt.sign({ foo: 'bar' }, secretKey, { algorithm: 'RS256' }, function (err, token) {
-  console.log(token);
-});
+const verifyToken = (token) => {
+  return jwt.verify(token, secretKey);
+};
+
+module.exports = { generateToken, verifyToken };
