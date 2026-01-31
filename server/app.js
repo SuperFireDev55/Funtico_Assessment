@@ -8,6 +8,10 @@ const bodyParser = require('body-parser');
 const config = require('./config/config');
 require('dotenv').config();
 
+mongoose.connect(config.localDB)
+  .then(() => console.log('MongoDB connected'))
+  .catch(err => console.log('MongoDB error:', err));
+
 const app = express();
 const server = http.createServer(app);
 const corsOptions = {

@@ -13,7 +13,7 @@ const upload = multer({ storage: multer.memoryStorage() });
 let gfs;
 
 mongoose.connection.once('open', () => {
-  gfs = new mongoose.mongo.GridFsStorage(mongoose.connection.db, {
+  gfs = new mongoose.mongo.GridFSBucket(mongoose.connection.db, {
     bucketName: 'imageMeta'
   });
 });
